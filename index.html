@@ -25,7 +25,7 @@
     <link rel="apple-touch-icon" href="./apple-touch-icon-180x180.png" />
     <!-- Açılış ekranı: sayfa yüklenirken hemen görünsün diye stili burada (main.tsx kısa süre sonra kaldırır) -->
     <style>#splash{z-index:100;color:#fff;background:#2e7d32;flex-direction:column;justify-content:center;align-items:center;gap:18px;transition:opacity .28s;display:flex;position:fixed;inset:0}#splash svg{width:120px;height:120px}#splash b{letter-spacing:-.02em;font:700 30px/1 Lora Variable,Georgia,serif}#splash.out{opacity:0;pointer-events:none}@media (prefers-reduced-motion:reduce){#splash{transition:none}}</style>
-    <script type="module" crossorigin src="./assets/index-RAUngpXR.js"></script>
+    <script type="module" crossorigin src="./assets/index-Dt10vmsh.js"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-B653uNM2.css">
   <link rel="manifest" href="./manifest.webmanifest"></head>
   <body>
@@ -1466,7 +1466,7 @@ else{if(tab=='plan')hpush();if(tab!=t)ANIM=tabDir(tab,t);tab=t}draw();scrollTo(0
 // Sekmeler arası geçiş yönü (D54): sağdaki sekmeye geçince içerik sağdan, soldakine geçince soldan gelir
 function tabDir(a,b){const i=TABS.findIndex(x=>x[0]==a),j=TABS.findIndex(x=>x[0]==b);return i<0||j<0?'':j>i?'tabr':'tabl'}
 function backNav(fromHist){closeSheets();let ok=true;
-if(OB){if(OB.ed){OB=null;tab='set'}else if(OB.s>0){OB.s--;if(!OB.v2&&OB.s==5)OB.s=4;OB.err=null}else if(!OB.login){OB.login=true;OB.err=null}else ok=false}
+if(OB){if(OB.ed){OB=null;tab='set'}else if(OB.s>0){OB.s--;if(!OB.v2&&OB.s==5)OB.s=4;OB.err=null}else if(LOGIN_ON&&!OB.login){OB.login=true;OB.err=null}else ok=false}
 else if(tab=='det')tab=DPREV||'plan';else if(SUBT(tab))tab=PREV||'plan';else if(tab!='plan')tab='plan';else ok=false;
 if(ok){if(fromHist)HD=Math.max(0,HD-1);else hback(1);ANIM='pop';draw();scrollTo(0,0)}return ok}
 // Açık onay paneli kendi geçmiş kaydına sahiptir: geri tuşu önce paneli kapatır (Menü ana sayfasındayken de uygulamadan çıkmaz)
@@ -1504,6 +1504,9 @@ function vib(n){try{if(navigator.vibrate)navigator.vibrate(n||8)}catch(e){}}
 // değişiklikler görülebilir; sağ üstteki ✕ ile geçilir. Yayına hazır olunca false yapılır: ilk tanışma yalnızca
 // bilgiler hiç girilmemişken görünür (eski davranış).
 const INTRO_DEV=true;
+// Giriş yap ekranı (D48) şimdilik kapalı (D57): uygulama her açılışta doğrudan ilk tanışmayla ("Hoş geldin!") başlar.
+// Ekranın kodu duruyor; true yapılınca geri gelir.
+const LOGIN_ON=false;
 // ✕ ile geçince ad/e-posta boşsa kullanılan deneme bilgileri
 const DEMO_USER={ad:'Deneme',soyad:'Kullanıcı',email:'deneme@lezzapp.com'};
 const QP=['Yumurta','Süt','Yoğurt','Beyaz peynir','Kaşar peyniri','Tereyağı','Domates','Salatalık','Soğan','Sarımsak','Patates','Havuç','Sivri biber','Ispanak','Limon','Muz','Elma','Pirinç','Bulgur','Makarna','Un','Yulaf ezmesi','Ekmek','Kırmızı mercimek','Nohut','Kuru fasulye','Domates salçası','Tavuk göğsü','Az yağlı kıyma','Ton balığı','Zeytin','Bal'];
@@ -1513,7 +1516,7 @@ function stockSet(n,on){let p=find(n);if(!p){p={n,u:CU[n]||'g',l:0};S.pantry.pus
 function obStock(n){const a=OB.d.stock,i=a.indexOf(n);if(i<0)a.push(n);else a.splice(i,1);draw()}
 function qpAll(){QPN().forEach(n=>stockSet(n,true));QPO=true;up()}
 function qpTog(n){const p=find(n);stockSet(n,!(p&&LV(p)==2));up()}
-function obStart(st,dev){const p=S.prof||{},u=S.user||{},v2=!st&&!obEski();OB={s:st||(S.prof&&!dev&&!v2?1:0),ed:!!st,dev:!!dev&&!st,v2,login:!st,d:{ad:u.ad||'',soyad:u.soyad||'',eq:p.eq?[...p.eq]:['ocak'],ppl:p.ppl||2,day:p.day||'',meals:cp(p.meals||RPRE.evden),gun:{...(p.gun||{})},age:p.age||'',sex:p.sex||'',h:p.h||'',w:p.w||'',snk:p.snk===0?0:1,goals:p.goals?[...p.goals]:p.goal?[p.goal]:[],act:p.act||'',bud:p.bud||'',rx:p.rx?[...p.rx]:[],dis:p.dis||'',stock:[]}};if(st){closeSheets();hpush();ANIM='push'}draw();scrollTo(0,0)}
+function obStart(st,dev){const p=S.prof||{},u=S.user||{},v2=!st&&!obEski();OB={s:st||(S.prof&&!dev&&!v2?1:0),ed:!!st,dev:!!dev&&!st,v2,login:LOGIN_ON&&!st,d:{ad:u.ad||'',soyad:u.soyad||'',eq:p.eq?[...p.eq]:['ocak'],ppl:p.ppl||2,day:p.day||'',meals:cp(p.meals||RPRE.evden),gun:{...(p.gun||{})},age:p.age||'',sex:p.sex||'',h:p.h||'',w:p.w||'',snk:p.snk===0?0:1,goals:p.goals?[...p.goals]:p.goal?[p.goal]:[],act:p.act||'',bud:p.bud||'',rx:p.rx?[...p.rx]:[],dis:p.dis||'',stock:[]}};if(st){closeSheets();hpush();ANIM='push'}draw();scrollTo(0,0)}
 // ---- Giriş yap ekranı (D48; çizim: src/screens/LoginScreen.tsx) ----
 // İlk tanışmanın önünde durur. Üyelik sunucusu (Supabase) gelene kadar giriş yapılamaz: e-posta ve şifre biçimi
 // denetlenir, sonra "yakında" denir. "Üye değil misiniz? Kayıt ol" ilk tanışma sorularına geçer; Geri tuşu buraya döner.
