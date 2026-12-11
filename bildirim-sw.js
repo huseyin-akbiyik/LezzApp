@@ -27,7 +27,10 @@ async function gonder() {
         icon: 'pwa-192x192.png',
         badge: 'pwa-64x64.png',
         lang: 'tr',
-        data: { h: x.h },
+        // Öğün hatırlatma (D61): kaydırılana kadar panelde durur (Android); aynı etiketle yenisi eskisinin yerine geçer
+        requireInteraction: x.kat == 'ogun',
+        renotify: x.kat == 'ogun',
+        data: { h: x.h, k: x.k },
       });
   }
   await yaz('gosterilen', [...G].slice(-100));
