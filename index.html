@@ -25,7 +25,7 @@
     <link rel="apple-touch-icon" href="./apple-touch-icon-180x180.png" />
     <!-- Açılış ekranı: sayfa yüklenirken hemen görünsün diye stili burada (main.tsx kısa süre sonra kaldırır) -->
     <style>#splash{z-index:100;color:#fff;background:#2e7d32;flex-direction:column;justify-content:center;align-items:center;gap:18px;transition:opacity .28s;display:flex;position:fixed;inset:0}#splash svg{width:120px;height:120px}#splash b{letter-spacing:-.02em;font:700 30px/1 Lora Variable,Georgia,serif}#splash.out{opacity:0;pointer-events:none}@media (prefers-reduced-motion:reduce){#splash{transition:none}}</style>
-    <script type="module" crossorigin src="./assets/index-DpTD7Phy.js"></script>
+    <script type="module" crossorigin src="./assets/index-DxHhjByy.js"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-F1ePLq58.css">
   <link rel="manifest" href="./manifest.webmanifest"></head>
   <body>
@@ -2241,14 +2241,15 @@ function setView(v){S.view=v;if(v=='gun')DSEL=TODAY();up();scrollTo(0,0)}
 function goDay(i,dir){i=Math.max(0,Math.min(7,i));if(i==7&&S.next&&S.nbs!=S.next.wk){S.nbs=S.next.wk;save()}if(i==DSEL)return;if(dir==null)dir=i>DSEL?1:-1;DSEL=i;ANIM=dir>0?'push':'pop';draw();scrollTo(0,0)}
 const nextDay=()=>{if(DSEL<7)goDay(DSEL+1,1)},prevDay=()=>{if(DSEL>0)goDay(DSEL-1,-1)};
 // Kaydırma: yatay hareket ≥ 60 px ve dikeyden belirgin büyük olmalı; ekran kenarından başlayan hareket sayılmaz (iPhone'da kenardan kaydırma "geri" demek)
-// Dört sekmede sola kaydır → sağdaki sekme, sağa → soldaki (D50). Rutin'in gün görünümünde tarih kartı ve hafta şeridi
-// üstünde kaydırma günü değiştirir (sola sonraki gün). Yazı alanlarında ve panel açıkken kaydırma sayılmaz.
+// Kaydırma yalnız sekme değiştirir (D50 ek): sola kaydır → sağdaki sekme (Rutin → Depo → Tarifler → Liste), sağa →
+// soldaki. Gün değiştirme kaydırmayla yapılmaz: ‹ › okları ve hafta şeridi. Yazı alanlarında ve panel açıkken sayılmaz.
 let SW=null;
 function swStart(e){if(OB||PANEL||e.pointerType=='mouse'||!TABS.some(t=>t[0]==tab))return;if(e.clientX<24||e.clientX>innerWidth-24)return;
  const el=e.target instanceof Element?e.target:null;if(el&&el.closest('input,textarea,select,[contenteditable]'))return;
- SW={x:e.clientX,y:e.clientY,t:Date.now(),day:tab=='plan'&&dayView()&&!!(el&&el.closest('.dh,.wk'))}}
-function swEnd(e){if(!SW)return;const dx=e.clientX-SW.x,dy=e.clientY-SW.y,dt=Date.now()-SW.t,day=SW.day;SW=null;if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.5||dt>900)return;
- if(day){if(!S.sw){S.sw=1;save()}if(dx<0)nextDay();else prevDay();return}
+ // Yatay kayan şeritte (filtre düğmeleri vb.) kaydırma şeridi kaydırır, sekmeyi değiştirmez
+ for(let x=el;x&&x!=document.body;x=x.parentElement)if(x.scrollWidth>x.clientWidth+2&&/auto|scroll/.test(getComputedStyle(x).overflowX))return;
+ SW={x:e.clientX,y:e.clientY,t:Date.now()}}
+function swEnd(e){if(!SW)return;const dx=e.clientX-SW.x,dy=e.clientY-SW.y,dt=Date.now()-SW.t;SW=null;if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.5||dt>900)return;
  const i=TABS.findIndex(t=>t[0]==tab),j=i+(dx<0?1:-1);if(j<0||j>=TABS.length)return;ANIM=dx<0?'push':'pop';go(TABS[j][0])}
 // #v React kabuğuyla oluşur ve ekran değişince yenisi gelebilir: kaydırma dinleyicileri her çizimde draw() içinden bir kez bağlanır
 function bindSwipe(v){if(v._sw)return;v._sw=1;v.addEventListener('pointerdown',swStart);v.addEventListener('pointerup',swEnd);v.addEventListener('pointercancel',()=>SW=null)}
