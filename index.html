@@ -25,8 +25,8 @@
     <link rel="apple-touch-icon" href="./apple-touch-icon-180x180.png" />
     <!-- Açılış ekranı: sayfa yüklenirken hemen görünsün diye stili burada (main.tsx kısa süre sonra kaldırır) -->
     <style>#splash{z-index:100;color:#fff;background:#2e7d32;flex-direction:column;justify-content:center;align-items:center;gap:18px;transition:opacity .28s;display:flex;position:fixed;inset:0}#splash svg{width:120px;height:120px}#splash b{letter-spacing:-.02em;font:700 30px/1 Lora Variable,Georgia,serif}#splash.out{opacity:0;pointer-events:none}@media (prefers-reduced-motion:reduce){#splash{transition:none}}</style>
-    <script type="module" crossorigin src="./assets/index-BmzgTAeg.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-BKo5xDe-.css">
+    <script type="module" crossorigin src="./assets/index-DpTD7Phy.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-F1ePLq58.css">
   <link rel="manifest" href="./manifest.webmanifest"></head>
   <body>
     <div id="splash" role="img" aria-label="LezzApp"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
@@ -2306,7 +2306,8 @@ function todoData(di){const L=[],k=di+'-2',r=rOf(S.plan[k]),P=(s,d)=>L.push({s,d
  return L.concat(prepData(di).map(x=>({s:x.s,d:x.d})))}
 // ---- Adım adım pişirme (8w): büyük yazı, tek adım, ekran kapanmaz ----
 // Panel React'te (src/panels/Panels.tsx, CookPanel): ekran kararmaz (Wake Lock), son adımda "Bitti" öğünü pişti yapar
-function cookMode(){const r=detR();if(!r)return;const SP=stepsOf(r);if(!SP.length)return;sheet('cook',{SP,n:r.n,k:DET.k})}
+// f: malzeme çarpanı (tarif sayfasında seçilen porsiyon; verilmezse kişi sayısı) — adımın malzemeleri bu miktarla yazılır
+function cookMode(f){const r=detR();if(!r)return;const SP=stepsOf(r);if(!SP.length)return;sheet('cook',{SP,n:r.n,k:DET.k,i:r.i,f:f||(isTatli(r)?1:F(r))})}
 // "Yarın için hazırlık": akşamdan kahvaltı, bir gece ıslatılacak baklagil, buzdolabında beklemesi gerekenler, dondurucudan alınacak et/tavuk/balık, yarının eksikleri.
 // Pazar akşamı için yalnızca kahvaltı hazırlığı (Pazartesi yeni hafta olabilir). Mobil sürümde aynı bilgiler akşam bildirimi olarak gidecek (brif 8o).
 const THAW=['Tavuk göğsü','Tavuk but','Hindi göğsü','Az yağlı kıyma','Az yağlı kuşbaşı','Somon','Levrek','Karides','Antrikot','Kuzu pirzola','Kuzu eti','Hamsi','Uskumru','Çipura','Palamut','Dana ciğer','Balık fileto'];
