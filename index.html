@@ -25,8 +25,8 @@
     <link rel="apple-touch-icon" href="./apple-touch-icon-180x180.png" />
     <!-- Açılış ekranı: sayfa yüklenirken hemen görünsün diye stili burada (main.tsx kısa süre sonra kaldırır) -->
     <style>#splash{z-index:100;color:#fff;background:#2e7d32;flex-direction:column;justify-content:center;align-items:center;gap:18px;transition:opacity .28s;display:flex;position:fixed;inset:0}#splash svg{width:120px;height:120px}#splash b{letter-spacing:-.02em;font:700 30px/1 Lora Variable,Georgia,serif}#splash.out{opacity:0;pointer-events:none}@media (prefers-reduced-motion:reduce){#splash{transition:none}}</style>
-    <script type="module" crossorigin src="./assets/index-BABf9pHb.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-B2eDhjck.css">
+    <script type="module" crossorigin src="./assets/index-RAUngpXR.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-B653uNM2.css">
   <link rel="manifest" href="./manifest.webmanifest"></head>
   <body>
     <div id="splash" role="img" aria-label="LezzApp"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
@@ -1494,7 +1494,7 @@ const OBN=10;let OB=null;
 // Yeni giriş (D46): her ekranda tek soru, tek seçimlik sorularda kendiliğinden ilerler, sonda kişisel özet.
 // Eski düzen (yukarıdaki 10 adım) duruyor: Uygulama Ayarları > Giriş ekranı > Eski (ayrı anahtar 'mp1_giris', kayda dokunmaz).
 // Ayarlar'dan tek adım açmak (OB.ed) her zaman eski adımlarla olur.
-const OB2=['hi','ad','sex','age','h','w','goal','act','day','meals','ppl','eq','bud','rx','stock','ozet'];
+const OB2=['hi','ad','sex','age','h','w','goal','act','day','meals','gun','ppl','eq','bud','rx','stock','ozet'];
 function obEski(){try{return localStorage.getItem('mp1_giris')=='eski'}catch(e){return false}}
 function setGiris(v){try{if(v=='eski')localStorage.setItem('mp1_giris','eski');else localStorage.removeItem('mp1_giris')}catch(e){}up()}
 const obK=()=>OB&&OB.v2?OB2[OB.s]:'';
@@ -1513,7 +1513,7 @@ function stockSet(n,on){let p=find(n);if(!p){p={n,u:CU[n]||'g',l:0};S.pantry.pus
 function obStock(n){const a=OB.d.stock,i=a.indexOf(n);if(i<0)a.push(n);else a.splice(i,1);draw()}
 function qpAll(){QPN().forEach(n=>stockSet(n,true));QPO=true;up()}
 function qpTog(n){const p=find(n);stockSet(n,!(p&&LV(p)==2));up()}
-function obStart(st,dev){const p=S.prof||{},u=S.user||{},v2=!st&&!obEski();OB={s:st||(S.prof&&!dev&&!v2?1:0),ed:!!st,dev:!!dev&&!st,v2,login:!st,d:{ad:u.ad||'',soyad:u.soyad||'',eq:p.eq?[...p.eq]:['ocak'],ppl:p.ppl||2,day:p.day||'',meals:cp(p.meals||RPRE.evden),age:p.age||'',sex:p.sex||'',h:p.h||'',w:p.w||'',snk:p.snk===0?0:1,goals:p.goals?[...p.goals]:p.goal?[p.goal]:[],act:p.act||'',bud:p.bud||'',rx:p.rx?[...p.rx]:[],dis:p.dis||'',stock:[]}};if(st){closeSheets();hpush();ANIM='push'}draw();scrollTo(0,0)}
+function obStart(st,dev){const p=S.prof||{},u=S.user||{},v2=!st&&!obEski();OB={s:st||(S.prof&&!dev&&!v2?1:0),ed:!!st,dev:!!dev&&!st,v2,login:!st,d:{ad:u.ad||'',soyad:u.soyad||'',eq:p.eq?[...p.eq]:['ocak'],ppl:p.ppl||2,day:p.day||'',meals:cp(p.meals||RPRE.evden),gun:{...(p.gun||{})},age:p.age||'',sex:p.sex||'',h:p.h||'',w:p.w||'',snk:p.snk===0?0:1,goals:p.goals?[...p.goals]:p.goal?[p.goal]:[],act:p.act||'',bud:p.bud||'',rx:p.rx?[...p.rx]:[],dis:p.dis||'',stock:[]}};if(st){closeSheets();hpush();ANIM='push'}draw();scrollTo(0,0)}
 // ---- Giriş yap ekranı (D48; çizim: src/screens/LoginScreen.tsx) ----
 // İlk tanışmanın önünde durur. Üyelik sunucusu (Supabase) gelene kadar giriş yapılamaz: e-posta ve şifre biçimi
 // denetlenir, sonra "yakında" denir. "Üye değil misiniz? Kayıt ol" ilk tanışma sorularına geçer; Geri tuşu buraya döner.
@@ -1575,7 +1575,7 @@ if(s==4){const M=d.meals;if(M.k.m=='yok'&&M.o.m=='yok'&&M.a.m=='yok')return'En a
 if(s==5){const e=bodyErr(d);if(e)return e.m}
 if(s==6&&(!d.goals.length||!d.act))return'En az bir hedef ve hareket düzeyini seç.';
 if(s==7&&!d.bud)return'Bütçeni seç.';return''}
-function obSave(){const d=OB.d,n=x=>isNaN(numTR(x))?'':numTR(x);if(!OB.ed){(d.stock||[]).forEach(x=>stockSet(x,true));S.user={...S.user,ad:d.ad.trim(),soyad:d.soyad.trim()}}S.prof={eq:d.eq,ppl:+d.ppl,day:d.day,meals:d.meals,age:+d.age,sex:d.sex,h:n(d.h),w:n(d.w),goals:[...d.goals],act:d.act,bud:d.bud,rx:d.rx,dis:d.dis.trim(),...(d.snk===0?{snk:0}:{})};
+function obSave(){const d=OB.d,n=x=>isNaN(numTR(x))?'':numTR(x);if(!OB.ed){(d.stock||[]).forEach(x=>stockSet(x,true));S.user={...S.user,ad:d.ad.trim(),soyad:d.soyad.trim()}}S.prof={eq:d.eq,ppl:+d.ppl,day:d.day,meals:d.meals,...(Object.keys(d.gun||{}).length?{gun:d.gun}:{}),age:+d.age,sex:d.sex,h:n(d.h),w:n(d.w),goals:[...d.goals],act:d.act,bud:d.bud,rx:d.rx,dis:d.dis.trim(),...(d.snk===0?{snk:0}:{})};
 if(S.prof.rx.includes('vegan')&&!S.prof.rx.includes('vejet'))S.prof.rx.push('vejet');
 Object.keys(S.plan).forEach(k=>{const[a,b]=k.split('-').map(Number);if(!S.done[k]&&!active(a,b))delete S.plan[k]});
 // İlk tanışma bitince menü kendiliğinden oluşur. Ayarlar'dan menüyü etkileyen bir bilgi değişirse (mutfak, düzen, öğünler, hedef, bütçe, kısıtlar) menü yenilenir; pişirilenler korunur.
@@ -1593,6 +1593,7 @@ if(k=='goal'&&!d.goals.length)return'En az bir hedef seç.';
 if(k=='act'&&!d.act)return'Birini seç.';
 if(k=='day'&&!d.day)return'Birini seç.';
 if(k=='meals')return obErr(4,d);
+if(k=='gun'&&!gunSay(d.meals,d.gun))return'En az bir öğün seç.';
 if(k=='eq'&&!d.eq.length)return'En az bir mutfak eşyası seç.';
 if(k=='bud'&&!d.bud)return'Birini seç.';return''}
 function obNext2(){const k=obK(),e=obErr2(k,OB.d);if(e){OB.err={f:k,m:e};vib([20,40,20]);draw();return}OB.err=null;
@@ -1642,8 +1643,20 @@ const MLIM={k:[10,15,20,30],o:[15,20,30,45,60],a:LIMS},MK='koa';
 const cp=o=>JSON.parse(JSON.stringify(o));
 const MEALS=()=>(S.prof&&S.prof.meals)||RPRE.evden;
 const LIM=()=>MEALS().a.l||45,DL=()=>S.dl||(S.dl=DLDEF()),limOf=di=>DL()[di]!=null?DL()[di]:di>=5?0:LIM();
-const slotMode=(di,si)=>di>=5?'ev':MEALS()[MK[si]].m;
-const active=(di,si)=>['ev','hizli','aksam'].includes(slotMode(di,si));
+// Gün-öğün tablosu (D56): G["gün-öğün"] = 'ev' | 'yok' o günün varsayılanını değiştirir (tabloda açılan / kapatılan kutu).
+// Öğle "akşamdan kalan" ise ve önceki akşam evde pişmiyorsa götürülecek yemek yoktur: o öğle de yok sayılır.
+const AKT=['ev','hizli','aksam'];
+const modeOf=(M,G,di,si)=>{const o=G&&G[di+'-'+si];if(o)return o;const m=di>=5?'ev':M[MK[si]].m;return m=='kalan'&&!AKT.includes(modeOf(M,G,(di+6)%7,2))?'yok':m};
+const slotMode=(di,si)=>modeOf(MEALS(),S.prof&&S.prof.gun,di,si);
+/** Tablodaki kutu açık mı (M: öğün tercihleri, G: gün istisnaları) */
+const gunOn=(M,G,di,si)=>AKT.includes(modeOf(M,G,di,si));
+/** Kutu aç / kapat: varsayılanla aynı olursa istisna silinir */
+function gunSet(M,G,di,si,on){const k=di+'-'+si,g={...(G||{})};delete g[k];if(gunOn(M,g,di,si)!=on)g[k]=on?'ev':'yok';return g}
+/** Hazır seçimler: 'oneri' cevaplara göre, 'hici' hafta içi, 'aksam' her akşam, 'hepsi' tüm öğünler */
+function gunPre(M,p){let g={};for(let di=0;di<7;di++)for(let si=0;si<3;si++){const on=p=='oneri'?gunOn(M,{},di,si):p=='hepsi'?true:p=='aksam'?si==2:di<5&&gunOn(M,{},di,si);g=gunSet(M,g,di,si,on)}return g}
+/** Haftada evde hazırlanan öğün sayısı */
+const gunSay=(M,G)=>{let n=0;for(let di=0;di<7;di++)for(let si=0;si<3;si++)if(gunOn(M,G,di,si))n++;return n};
+const active=(di,si)=>AKT.includes(slotMode(di,si));
 // Akşamdan hazırlanan kahvaltı (hafta içi): bir önceki akşam, akşam yemeğiyle birlikte hazırlanır; iki işin toplamı o akşamın süresine sığmalı.
 // Bekletmeye ve taşımaya uygun kahvaltılar (omlet, menemen, smoothie gibi taze yenmesi gerekenler hariç)
 const PREP=new Set(['Kahvaltılık yumurta salatası','Gece yulafı','Fırında yumurta muffin','Haşlanmış yumurtalı peynirli dürüm','Chia puding','Soya sütlü chia puding','Süzme yoğurt ve yulaf kasesi','Fıstık ezmeli yulaf kasesi','Soya sütlü proteinli yulaf','Süzme yoğurtlu meyve kasesi','Kahvaltı tabağı','Glütensiz kahvaltı tabağı','Tahin pekmezli ekmek','Ispanaklı börek','Patatesli börek','Lorlu kahvaltı tabağı'].map(s=>norm(s)));
@@ -1662,8 +1675,8 @@ const prepCut=di=>{const t=prepT(di);return t>5?t:0};
 // (profildeki süre daha kısaysa o). Pazar kahvaltısı sınırsız (uzun pazar kahvaltısı). Hafta sonu akşamına süre verilmişse eskisi gibi sınırsız.
 const BOLL=[15,20];
 const slotLim=(di,si)=>{if(si==2){const l=limOf(di),c=l?prepCut(di):0;return c?Math.max(5,l-c):l}const bol=limOf(di)===0;
-if(di>=5)return bol&&!(di==6&&si==0)?BOLL[si]:0;const M=MEALS()[MK[si]];if(M.m=='hizli')return 10;
-if(M.m=='aksam'){const pv=prevD(di),l=limOf(pv);const v=l&&active(pv,2)?Math.min(M.l,Math.max(5,l-dinT(pv))):M.l;return bol?Math.min(v,BOLL[0]):v}return bol?Math.min(M.l,BOLL[si]):M.l};
+if(di>=5)return bol&&!(di==6&&si==0)?BOLL[si]:0;const M=MEALS()[MK[si]],md=slotMode(di,si);if(md=='hizli')return 10;
+if(md=='aksam'){const pv=prevD(di),l=limOf(pv);const v=l&&active(pv,2)?Math.min(M.l,Math.max(5,l-dinT(pv))):M.l;return bol?Math.min(v,BOLL[0]):v}return bol?Math.min(M.l,BOLL[si]):M.l};
 const fitsS=(r,di,si)=>{const l=slotLim(di,si);return!r.t||l===0||r.t<=l};
 const isHome=di=>limOf(di)===0,fits=(r,di)=>fitsS(r,di,2);
 const prevD=di=>(di+6)%7,feedsLunch=di=>slotMode((di+1)%7,1)=='kalan';
@@ -2822,7 +2835,7 @@ const SNKT=new Set(['Ceviz ve muz','Beyaz peynir, salatalık ve 1 dilim ekmek','
  'Kuru incir ve ceviz','Armut ve bir avuç fındık','Portakal ve bir avuç badem','Soya sütü ve muz','Kuru kayısı ve badem','Hurma ve ceviz','Kivi ve bir avuç fındık','Karışık kuruyemiş',
  'Leblebi, kuru üzüm ve fındık','Kefir ve muz','Elma ve bir avuç badem','Kefir ve bir avuç badem']);
 // O gün ara öğün dışarıda mı: hafta içi ve öğle evde değil (iş yerinde, okulda ya da yanına alarak)
-const awaySnk=d=>d<5&&!!S.prof&&MEALS().o.m!='ev';
+const awaySnk=d=>d<5&&!!S.prof&&slotMode(d,1)!='ev';
 const SNACKS=[['Yoğurt ve elma','Yoğurt:150,Elma:1a'],['Ceviz ve muz','Ceviz:20,Muz:1a'],['Beyaz peynir, salatalık ve 1 dilim ekmek','Beyaz peynir:40,Salatalık:1a,Ekmek:30'],
  ['Haşlanmış yumurta ve domates','Yumurta:2a,Domates:100'],['Süzme yoğurt ve çilek','Süzme yoğurt:150,Çilek:100'],['Leblebi ve mandalina','Leblebi:30,Mandalina:2a'],
  ['Kefir ve elma','Kefir:200m,Elma:1a'],['Havuç ve bir avuç fındık','Havuç:1a,Fındık:20'],['Mandalina ve bir avuç badem','Mandalina:2a,Badem:20'],
