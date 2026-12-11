@@ -25,8 +25,8 @@
     <link rel="apple-touch-icon" href="./apple-touch-icon-180x180.png" />
     <!-- Açılış ekranı: sayfa yüklenirken hemen görünsün diye stili burada (main.tsx kısa süre sonra kaldırır) -->
     <style>#splash{z-index:100;color:#fff;background:#2e7d32;flex-direction:column;justify-content:center;align-items:center;gap:18px;transition:opacity .28s;display:flex;position:fixed;inset:0}#splash svg{width:120px;height:120px}#splash b{letter-spacing:-.02em;font:700 30px/1 Lora Variable,Georgia,serif}#splash.out{opacity:0;pointer-events:none}@media (prefers-reduced-motion:reduce){#splash{transition:none}}</style>
-    <script type="module" crossorigin src="./assets/index-BNcAW6UA.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-DEs8B_R8.css">
+    <script type="module" crossorigin src="./assets/index-BmzgTAeg.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BKo5xDe-.css">
   <link rel="manifest" href="./manifest.webmanifest"></head>
   <body>
     <div id="splash" role="img" aria-label="LezzApp"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
@@ -1461,8 +1461,10 @@ function hpush(){if(!HOK)return;if(REUSE>0){REUSE--;return}try{history.pushState
 function hback(n){n=Math.min(n,HD);if(n>0&&HOK){IGN++;HD-=n;try{history.go(-n)}catch(e){IGN--}}}
 const SUBT=t=>t=='set'||t=='acc';
 function go(t){closeSheets();if(t!=tab){LB=null;QPO=null}if(SUBT(t)){if(tab!=t){if(tab=='det')tab=DPREV;if(SUBT(tab))tab=t;else{PREV=tab;tab=t;hpush()}ANIM='push'}}
-else if(t=='plan'){if(tab!='plan'){const fromSub=SUBT(tab)||tab=='det';tab='plan';hback(HD);if(fromSub)ANIM='pop'}}
-else{if(tab=='plan')hpush();tab=t}draw();scrollTo(0,0)}
+else if(t=='plan'){if(tab!='plan'){const fromSub=SUBT(tab)||tab=='det';ANIM=fromSub?'pop':tabDir(tab,'plan');tab='plan';hback(HD)}}
+else{if(tab=='plan')hpush();if(tab!=t)ANIM=tabDir(tab,t);tab=t}draw();scrollTo(0,0)}
+// Sekmeler arası geçiş yönü (D54): sağdaki sekmeye geçince içerik sağdan, soldakine geçince soldan gelir
+function tabDir(a,b){const i=TABS.findIndex(x=>x[0]==a),j=TABS.findIndex(x=>x[0]==b);return i<0||j<0?'':j>i?'tabr':'tabl'}
 function backNav(fromHist){closeSheets();let ok=true;
 if(OB){if(OB.ed){OB=null;tab='set'}else if(OB.s>0){OB.s--;if(!OB.v2&&OB.s==5)OB.s=4;OB.err=null}else if(!OB.login){OB.login=true;OB.err=null}else ok=false}
 else if(tab=='det')tab=DPREV||'plan';else if(SUBT(tab))tab=PREV||'plan';else if(tab!='plan')tab='plan';else ok=false;
@@ -1628,7 +1630,7 @@ else if(tab=='det'){const r=detR();sh.title=r?r.n:'Tarif';sh.key='det:'+DET.n}
 else{sh.tabs=true;sh.title=TABS.find(t=>t[0]==tab)[3]}
 SHELL=sh;shellSync();
 const v=document.getElementById('v');bindSwipe(v);v.classList.toggle('dayv',!OB&&tab=='plan'&&dayView());
-if(ANIM){v.classList.remove('push','pop');void v.offsetWidth;v.classList.add(ANIM);ANIM=''}}
+if(ANIM){v.classList.remove('push','pop','tabr','tabl');void v.offsetWidth;v.classList.add(ANIM);ANIM=''}}
 // ---- Öğün düzeni ----
 // Hafta içi her öğünün modu: kahvaltı ev|hizli|yok, öğle ev|kalan|yok, akşam ev|yok; l = en fazla dakika. Hafta sonu üç öğün evde, süre sınırı yok.
 // S.dl {gün: dk}: o günün akşamına özel süre (0 = "Bol vaktim var").
@@ -2441,13 +2443,15 @@ ${m}`)}
 function applyChg(k,r){const[di,si]=k.split('-').map(Number),res=reservedFor(k),orig=origOf(k),old=rOf(S.plan[k]);
  if(S.done[k])cook(k,1);S.plan[k]=ensure(r);(S.man=S.man||{})[k]=1;markChg(k,(orig||old||{}).n);setXb(k,resMiss(k,r,sideAuto(r,di,si,SIDEP()),res,orig))}
 // Pişti: ürünler düşer ve önceki hâlleri saklanır; Geri al bu kayıttan birebir eski hâle döndürür.
+// Az önce pişen öğün (D54): satırı kısa bir kutlamayla işaretlenir, 1,2 sn sonra unutulur
+var JUST='';
 function cook(k,silent){const r=rOf(S.plan[k]);if(!r)return;const f=slotF(k,r);
 // Yanındakiler de pişer (8z): malzemeleri depodan düşer
 const IT=r.i.map(x=>[x,f]).concat(S.done[k]?[]:sidesOf(k).flatMap(sr=>sr.i.map(x=>[x,slotF(k,sr)])));
 if(S.done[k]){const u=S.done[k].u;if(u)u.forEach(([n,l,c])=>{const p=find(n);if(!p)return;p.l=l;if(c==null)delete p.c;else p.c=c});
 else r.i.forEach(x=>{const p=find(x.n);if(!p||p.a)return;if(p.c!=null)p.c=r1(p.c+nice(x.q*f,'adet'));else p.l=Math.min(2,p.l+1)});delete S.done[k]}
 // Seviye tutan üründe (8an): menüde ileride yine kullanılacaksa düşmez — haftalık alışverişte o öğünler için de alındı (yoksa hafta ortasında liste yeniden doluyordu)
-else{const u=[];S.done[k]={u};IT.forEach(([x,f])=>{const p=find(x.n);if(!p||p.a||u.some(e=>e[0]==p.n))return;u.push([p.n,p.l,p.c??null]);if(p.c!=null)p.c=Math.max(0,r1(p.c-nice(x.q*f,'adet')));else if(!usesOf(p.n).some(o=>!staleAt(p,o)))p.l=Math.max(0,p.l-1)})}/* o güne kadar bozulacak kısa ömürlü ürün için sonraki kullanım sayılmaz: o gün taze alınır */
+else{const u=[];S.done[k]={u};if(!silent){JUST=k;setTimeout(()=>{if(JUST==k)JUST=''},1200);vib([12,60,18])}IT.forEach(([x,f])=>{const p=find(x.n);if(!p||p.a||u.some(e=>e[0]==p.n))return;u.push([p.n,p.l,p.c??null]);if(p.c!=null)p.c=Math.max(0,r1(p.c-nice(x.q*f,'adet')));else if(!usesOf(p.n).some(o=>!staleAt(p,o)))p.l=Math.max(0,p.l-1)})}/* o güne kadar bozulacak kısa ömürlü ürün için sonraki kullanım sayılmaz: o gün taze alınır */
 if(!silent)up()}
 function newWeek(){ask('Yeni haftaya başlansın mı? Menü yeniden oluşur, günlere özel süreler sıfırlanır. Depo değişmez.',()=>{if(stale())keepSun();S.plan={};S.done={};S.dl=DLDEF();DSEL=TODAY();doBuild('Yeni haftanın menüsü hazır.')},'Yeni haftaya başla')}
 var PNO=false,QPO=null;
@@ -3081,7 +3085,7 @@ const frzMsg=ns=>{const P=ns.map(n=>find(n)).filter(Boolean),F=P.map(p=>[p,freez
  const m=[F.length&&'Dondurucuya koy: '+frzTxt(F),L.length&&'Sonra taze al: '+frzTxt(L)].filter(Boolean);if(m.length)alert(m.join('\n'))};
 // Çift dokunma (K-3): alınan satır listeden çıkınca alttaki onun yerine kayar; ikinci dokunuş onu da almasın diye
 // bir alımdan sonraki 500 ms içindeki dokunuş yok sayılır (insan iki farklı ürüne bu kadar hızlı dokunamaz)
-var LBT=-1e9;function buy(n){const t=performance.now();if(t-LBT<500)return;LBT=t;snapB([n]);bought(n);up();frzMsg([n])}function buyAll(){const ns=need().filter(x=>x.miss>0).map(x=>x.n);snapB(ns);ns.forEach(bought);up();frzMsg(ns)}
+var LBT=-1e9;function buy(n){const t=performance.now();if(t-LBT<500)return;LBT=t;vib();snapB([n]);bought(n);up();frzMsg([n])}function buyAll(){const ns=need().filter(x=>x.miss>0).map(x=>x.n);snapB(ns);ns.forEach(bought);up();frzMsg(ns)}
 function unbuy(){if(!LB)return;LB.forEach(([n,o])=>{const i=S.pantry.findIndex(p=>norm(p.n)==norm(o?o.n:n));if(i<0)return;if(o)S.pantry[i]=o;else S.pantry.splice(i,1)});LB=null;if(LBX!=null){const x=JSON.parse(LBX);if(x)S.xb=x;else delete S.xb}if(LBN!=null&&S.next){const x=JSON.parse(LBN);if(x)S.next.xb=x;else delete S.next.xb}LBN=null;up()}
 // Liste ekranı React'te: src/screens/ShopScreen.tsx
 function setPr(n,k,v){(S.prices[n]=S.prices[n]||{})[k]=+v||0;up()}
