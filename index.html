@@ -25,8 +25,8 @@
     <link rel="apple-touch-icon" href="./apple-touch-icon-180x180.png" />
     <!-- Açılış ekranı: sayfa yüklenirken hemen görünsün diye stili burada (main.tsx kısa süre sonra kaldırır) -->
     <style>#splash{z-index:100;color:#fff;background:#2e7d32;flex-direction:column;justify-content:center;align-items:center;gap:18px;transition:opacity .28s;display:flex;position:fixed;inset:0}#splash svg{width:120px;height:120px}#splash b{letter-spacing:-.02em;font:700 30px/1 Lora Variable,Georgia,serif}#splash.out{opacity:0;pointer-events:none}@media (prefers-reduced-motion:reduce){#splash{transition:none}}</style>
-    <script type="module" crossorigin src="./assets/index-dgeTj4PS.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-CFRhPyBW.css">
+    <script type="module" crossorigin src="./assets/index-Zo_ZZZve.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DYRu30b3.css">
   <link rel="manifest" href="./manifest.webmanifest"></head>
   <body>
     <div id="splash" role="img" aria-label="LezzApp"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
@@ -1578,7 +1578,7 @@ if(s==4){const M=d.meals;if(M.k.m=='yok'&&M.o.m=='yok'&&M.a.m=='yok')return'En a
 if(s==5){const e=bodyErr(d);if(e)return e.m}
 if(s==6&&(!d.goals.length||!d.act))return'En az bir hedef ve hareket düzeyini seç.';
 if(s==7&&!d.bud)return'Bütçeni seç.';return''}
-function obSave(){const d=OB.d,n=x=>isNaN(numTR(x))?'':numTR(x);if(!OB.ed){(d.stock||[]).forEach(x=>stockSet(x,true));S.user={...S.user,ad:d.ad.trim(),soyad:d.soyad.trim()}}S.prof={eq:d.eq,ppl:+d.ppl,day:d.day,meals:d.meals,...(Object.keys(d.gun||{}).length?{gun:d.gun}:{}),age:+d.age,sex:d.sex,h:n(d.h),w:n(d.w),goals:[...d.goals],act:d.act,bud:d.bud,rx:d.rx,dis:d.dis.trim(),...(d.snk===0?{snk:0}:{})};
+function obSave(){const d=OB.d,n=x=>isNaN(numTR(x))?'':Math.round(numTR(x));if(!OB.ed){(d.stock||[]).forEach(x=>stockSet(x,true));S.user={...S.user,ad:d.ad.trim(),soyad:d.soyad.trim()}}S.prof={eq:d.eq,ppl:+d.ppl,day:d.day,meals:d.meals,...(Object.keys(d.gun||{}).length?{gun:d.gun}:{}),age:Math.round(+d.age),sex:d.sex,h:n(d.h),w:n(d.w),goals:[...d.goals],act:d.act,bud:d.bud,rx:d.rx,dis:d.dis.trim(),...(d.snk===0?{snk:0}:{})};
 if(S.prof.rx.includes('vegan')&&!S.prof.rx.includes('vejet'))S.prof.rx.push('vejet');
 Object.keys(S.plan).forEach(k=>{const[a,b]=k.split('-').map(Number);if(!S.done[k]&&!active(a,b))delete S.plan[k]});
 // İlk tanışma bitince menü kendiliğinden oluşur. Ayarlar'dan menüyü etkileyen bir bilgi değişirse (mutfak, düzen, öğünler, hedef, bütçe, kısıtlar) menü yenilenir; pişirilenler korunur.
