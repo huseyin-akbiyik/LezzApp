@@ -25,8 +25,8 @@
     <link rel="apple-touch-icon" href="./apple-touch-icon-180x180.png" />
     <!-- Açılış ekranı: sayfa yüklenirken hemen görünsün diye stili burada (main.tsx kısa süre sonra kaldırır) -->
     <style>#splash{z-index:100;color:#fff;background:#2e7d32;flex-direction:column;justify-content:center;align-items:center;gap:18px;transition:opacity .28s;display:flex;position:fixed;inset:0}#splash svg{width:120px;height:120px}#splash b{letter-spacing:-.02em;font:700 30px/1 Lora Variable,Georgia,serif}#splash.out{opacity:0;pointer-events:none}@media (prefers-reduced-motion:reduce){#splash{transition:none}}</style>
-    <script type="module" crossorigin src="./assets/index-CU189_xE.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-CyLpAkO6.css">
+    <script type="module" crossorigin src="./assets/index-BNcAW6UA.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DEs8B_R8.css">
   <link rel="manifest" href="./manifest.webmanifest"></head>
   <body>
     <div id="splash" role="img" aria-label="LezzApp"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
@@ -3110,6 +3110,75 @@ const WT=weekTick();// Pazartesi: hazırlanan gelecek hafta başlar; Pazar: gele
 if(S.prof&&!Object.keys(S.plan).length)doBuild();
 if(INTRO_DEV)obStart(0,true);else draw();tickMsg(WT);
 }
+// ---- Bildirimler (D53; gönderim: src/services/bildirim.ts, ayarlar: SettingsScreen, "Pişirdin mi?" kartı: MenuScreen) ----
+// Motor telefondaki kayıttan önümüzdeki 2 günün bildirim takvimini çıkarır: [{id, kat, z (zaman, ms), b (başlık),
+// m (metin), h (açılınca gidilecek sekme)}]. Takvimi kim gönderirse göndersin (uygulama açıkken, Android'de arka
+// planda service worker, ileride mağaza sürümünün telefon içi bildirimi ya da sunucu) metin ve kurallar buradan gelir.
+// Kurallar: günde en fazla 2 bildirim (önem sırasıyla), 22:00–08:00 arası hiç yok, her tür Ayarlar'dan kapatılabilir,
+// "geri dön" hatırlatması cevapsız kalırsa en fazla iki kez. Pişirmeye başlama saati bildirimi bilerek yok (D53).
+const BLD_KAT=[
+ ['hazir','Akşamdan hazırlık','Islatma, dondurucudan alma, yarının kahvaltısı ve öğle kutusu'],
+ ['alis','Alışveriş','Yarının yemeklerinde eksik varsa ya da birkaç ürün azaldıysa'],
+ ['skt','Son kullanma','Bozulmak üzere olan ürünler'],
+ ['pisti','“Pişirdin mi?”','Günün sonunda öğünleri onaylamak; depo doğru kalsın'],
+ ['hafta','Gelecek hafta','Cumartesi: gelecek haftanın menüsü ve listesi hazır'],
+ ['ozet','Pazar özeti','Haftada neler pişirdin'],
+ ['donus','Hatırlatma','İki gün girmezsen yarının menüsünü hatırlatır'],
+];
+// Saatler (öğün saati sorulmuyor; Günün Ritmi'ndeki saatlerle uyumlu): [saat, dakika]
+const BLD_SAAT={skt:[11,0],alis:[17,30],hazir:[20,30],pisti:[21,15],hafta:[11,0],ozet:[20,0],donus:[18,0]};
+const BLD_ONEM=['hazir','alis','skt','pisti','hafta','ozet','donus'];
+// Ayarlar kayıtta (S.bld): acik (izin verildi ve açık), kapali (kapatılan türler), sordu (izin kartı gösterildi)
+const bldAyar=()=>S.bld||{};
+const bldAcikMi=k=>!!bldAyar().acik&&!(bldAyar().kapali||[]).includes(k);
+function bldSet(k,v){const B={...bldAyar()};if(k=='acik')B.acik=!!v;else if(k=='sordu')B.sordu=1;
+ else{const K=new Set(B.kapali||[]);if(v)K.delete(k);else K.add(k);B.kapali=[...K]}S.bld=B;up();if(window.bildirimYenile)window.bildirimYenile()}
+const bldYaz=s=>String(s).replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
+const bldListe=(a,n=3)=>{a=a.map(x=>x.toLocaleLowerCase('tr'));return a.length<=n?a.join(', ').replace(/, ([^,]*)$/,' ve $1'):a.slice(0,n).join(', ')+` ve ${a.length-n} ürün daha`};
+// Günün (0 Pazartesi … 6 Pazar) gece yarısı (ms); di 7 = gelecek Pazartesi
+function bldGun(di){const g=new Date();g.setHours(0,0,0,0);return g.getTime()+(di-TODAY())*864e5}
+const bldZ=(di,kat)=>bldGun(di)+BLD_SAAT[kat][0]*36e5+BLD_SAAT[kat][1]*6e4;
+// O günün evde yapılan, planlı öğünleri: [anahtar, yemek]
+const bldOgun=di=>[0,1,2].map(s=>[di+'-'+s,rOf(S.plan[di+'-'+s]),s]).filter(([k,r,s])=>r&&['ev','hizli','aksam'].includes(slotMode(di,s)));
+// Takvim (önümüzdeki 2 gün: bugün ve yarın). son: uygulamanın son açıldığı an (ms; 'geri dön' için)
+function bildirimTakvimi(son){if(!S.prof||!planCur())return[];const L=[],t=TODAY(),simdi=Date.now();
+ const ekle=(di,kat,b,m,h,id)=>L.push({id:id||kat+'-'+bldGun(di),kat,z:bldZ(di,kat),b,m,h});
+ for(const di of[t,t+1]){if(di>6)break;
+  // Akşamdan hazırlık: yarın için ıslatma, dondurucudan alma, akşamdan kahvaltı; yarın öğleye akşamdan kalan götürülecekse kutu
+  const P=prepData(di).map(x=>bldYaz(x.s)).filter(x=>!/^Yarın için al/.test(x));
+  if(feedsLunch(di)){const a=rOf(S.plan[di+'-2']);if(a&&!S.done[di+'-2'])P.push(`Akşamki ${a.n.toLocaleLowerCase('tr')} yemeğinden yarının öğlesi için bir kutu ayır`)}
+  if(P.length)ekle(di,'hazir',P.length>1?'Yarın için akşamdan hazırlık':'Yarın için hazırlık',P.length>1?P.map(x=>'• '+x).join('\n'):P[0]+'.','plan');
+  // Alışveriş: yarının (ve bugünün akşamının) yemeklerinde eksik varsa ya da 3+ ürün azaldıysa, tek bildirimde
+  const E=[];[[di,2],[di+1,0],[di+1,1],[di+1,2]].forEach(([d,s])=>{if(d>6)return;const k=d+'-'+s,r=rOf(S.plan[k]);if(!r||S.done[k]||!['ev','hizli','aksam'].includes(slotMode(d,s)))return;
+   const M=missingFor(k);if(M.length)E.push([r.n,M.map(m=>m.n)])});
+  const A=need().filter(x=>x.low&&!(x.miss>0)).map(x=>x.n);
+  if(E.length||A.length>=3){const ilk=E[0],digerE=[...new Set(E.slice(1).flatMap(x=>x[1]))].filter(n=>!ilk[1].includes(n));
+   const top=new Set([...E.flatMap(x=>x[1]),...A]).size;
+   const m=(ilk?`${ilk[0]} için ${bldListe(ilk[1])} yok.`+(digerE.length?` Diğer yemekler için ${bldListe(digerE,2)} de gerekiyor.`:''):'')+(A.length?` ${cap1(bldListe(A))} azaldı.`:'');
+   ekle(di,'alis',`Market listen hazır: ${top} ürün`,m.trim(),'shop')}
+  // "Pişirdin mi?": günün evde yapılan, onaylanmamış öğünleri (tek bildirim)
+  const O=bldOgun(di).filter(([k])=>!S.done[k]);
+  if(O.length)ekle(di,'pisti','Bugün pişirdin mi?',O.length==1?`${O[0][1].n} yaptıysan tek dokunuşla işaretle; deponu güncel tutarım.`:`${cap1(bldListe(O.map(x=>x[1].n),3))}: yaptıklarını işaretle, deponu güncel tutarım.`,'plan')}
+ // Son kullanma (yalnız bugün; yarınki durumu bugünkü işaretlere bağlı)
+ const SP=spoilList();if(SP.length){const b=SP.filter(x=>x[1]<=0).map(x=>x[0].n),y=SP.filter(x=>x[1]>0).map(x=>x[0].n);
+  ekle(t,'skt',b.length?`${cap1(bldListe(b,2))} bugün tüketilmeli`:`${cap1(bldListe(y,2))} yarına kadar tüketilmeli`,'Bozulmadan kullanmak için Depo’da öneriye bak.','pan')}
+ // Gelecek hafta (Cumartesi; görülmemişse)
+ if(t==5&&S.next&&S.nbs!=S.next.wk)ekle(5,'hafta','Gelecek haftanın menüsü hazır','Menü ve market listesi hazır; hafta sonu alışverişini planlayabilirsin.','plan');
+ // Pazar özeti
+ if(t==6){const n=Object.keys(S.done).length;if(n)ekle(6,'ozet','Haftanın özeti',`Bu hafta ${n} öğün pişirdin.`+(S.next?' Gelecek haftanın menüsü ve listen hazır.':''),'plan')}
+ // Geri dön: son açılıştan 2 ve 4 gün sonra 18:00, yarının (o günün ertesinin) menüsüyle
+ if(son)[2,4].forEach((g,i)=>{const z0=new Date(son);z0.setHours(0,0,0,0);const z=z0.getTime()+g*864e5+BLD_SAAT.donus[0]*36e5,di=Math.round((z0.getTime()+g*864e5-bldGun(0))/864e5);
+  const r=di>=0&&di<7?(bldOgun(di).find(x=>x[2]==2)||bldOgun(di)[0]):null,ev=r&&!missingFor(r[0]).length;
+  L.push({id:'donus-'+i+'-'+son,kat:'donus',z,b:r?`${DAYS[di]} menün hazır`:'Menün seni bekliyor',m:r?`${r[1].n}${ev?'; malzemelerin evde.':'.'} Bir bakmak ister misin?`:'Haftanın menüsüne ve listene bir göz at.',h:'plan'})});
+ // Kurallar: türü kapalı olan ve geçmiş olanlar çıkar; sessiz saat; günde en fazla 2 (önem sırasıyla)
+ const G={};return L.filter(x=>bldAcikMi(x.kat)&&x.z>simdi-36e5).filter(x=>{const h=new Date(x.z).getHours();return h>=8&&h<22})
+  .sort((a,b)=>BLD_ONEM.indexOf(a.kat)-BLD_ONEM.indexOf(b.kat)).filter(x=>{const g=new Date(x.z).toDateString();G[g]=(G[g]||0)+1;return G[g]<=2}).sort((a,b)=>a.z-b.z)}
+// Uygulama içi "Pişirdin mi?" kartı (Rutin'in gün görünümü, bugün): saati geçmiş, onaylanmamış, geçilmemiş öğünler
+// Saat: kahvaltı 10:00, öğle 15:00, akşam 21:00'den sonra sorulur. "Hayır" o öğünü bugün için geçer (kayıtta S.bld.pg).
+const PISTI_SAAT=[10,15,21];
+function pistiSor(){if(!S.prof||!planCur())return[];const t=TODAY(),h=new Date().getHours(),G=(bldAyar().pg||{})[bldGun(t)]||[];
+ return bldOgun(t).filter(([k,r,s])=>!S.done[k]&&h>=PISTI_SAAT[s]&&!G.includes(k)).map(([k,r,s])=>({k,n:r.n,s}))}
+function pistiCevap(k,evet){if(evet){if(!S.done[k])cook(k);return}const B={...bldAyar()},g=bldGun(TODAY());B.pg={[g]:[...((B.pg||{})[g]||[]),k]};S.bld=B;up()}
 </script>
   </body>
 </html>
