@@ -25,8 +25,8 @@
     <link rel="apple-touch-icon" href="./apple-touch-icon-180x180.png" />
     <!-- Açılış ekranı: sayfa yüklenirken hemen görünsün diye stili burada (main.tsx kısa süre sonra kaldırır) -->
     <style>#splash{z-index:100;color:#fff;background:#2e7d32;flex-direction:column;justify-content:center;align-items:center;gap:18px;transition:opacity .28s;display:flex;position:fixed;inset:0}#splash svg{width:120px;height:120px}#splash b{letter-spacing:-.02em;font:700 30px/1 Lora Variable,Georgia,serif}#splash.out{opacity:0;pointer-events:none}@media (prefers-reduced-motion:reduce){#splash{transition:none}}</style>
-    <script type="module" crossorigin src="./assets/index-C3wsa61H.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-CX0Urwqw.css">
+    <script type="module" crossorigin src="./assets/index-Cl8aXvJf.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-B71Q_8v_.css">
   <link rel="manifest" href="./manifest.webmanifest"></head>
   <body>
     <div id="splash" role="img" aria-label="LezzApp"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
@@ -1460,15 +1460,16 @@ let REUSE=0;// sayfa değişirken kapanan panelin geçmiş kaydı, açılan yeni
 function hpush(){if(!HOK)return;if(REUSE>0){REUSE--;return}try{history.pushState({d:HD+1},'');HD++}catch(e){HOK=false}}
 function hback(n){n=Math.min(n,HD);if(n>0&&HOK){IGN++;HD-=n;try{history.go(-n)}catch(e){IGN--}}}
 const SUBT=t=>t=='set'||t=='acc';
-function go(t){closeSheets();if(t!=tab){LB=null;QPO=null}if(SUBT(t)){if(tab!=t){if(tab=='det')tab=DPREV;if(SUBT(tab))tab=t;else{PREV=tab;tab=t;hpush()}ANIM='push'}}
+function go(t){const tmz=LB==null;// "Geri al" şeridi (LB) kalkacaksa Liste yeniden çizilmeli (D62); QPO yalnız Depo'daki kutunun açıklığı
+closeSheets();if(t!=tab){LB=null;QPO=null}if(SUBT(t)){if(tab!=t){if(tab=='det')tab=DPREV;if(SUBT(tab))tab=t;else{PREV=tab;tab=t;hpush()}ANIM='push'}}
 else if(t=='plan'){if(tab!='plan'){const fromSub=SUBT(tab)||tab=='det';ANIM=fromSub?'pop':tabDir(tab,'plan');tab='plan';hback(HD)}}
-else{if(tab=='plan')hpush();if(tab!=t)ANIM=tabDir(tab,t);tab=t}draw();scrollTo(0,0)}
+else{if(tab=='plan')hpush();if(tab!=t)ANIM=tabDir(tab,t);tab=t}GECIS=tmz?1:0;draw();scrollTo(0,0)}
 // Sekmeler arası geçiş yönü (D54): sağdaki sekmeye geçince içerik sağdan, soldakine geçince soldan gelir
 function tabDir(a,b){const i=TABS.findIndex(x=>x[0]==a),j=TABS.findIndex(x=>x[0]==b);return i<0||j<0?'':j>i?'tabr':'tabl'}
 function backNav(fromHist){closeSheets();let ok=true;
 if(OB){if(OB.ed){OB=null;tab='set'}else if(OB.s>0){OB.s--;if(!OB.v2&&OB.s==5)OB.s=4;OB.err=null}else if(LOGIN_ON&&!OB.login){OB.login=true;OB.err=null}else ok=false}
 else if(tab=='det')tab=DPREV||'plan';else if(SUBT(tab))tab=PREV||'plan';else if(tab!='plan')tab='plan';else ok=false;
-if(ok){if(fromHist)HD=Math.max(0,HD-1);else hback(1);ANIM='pop';draw();scrollTo(0,0)}return ok}
+if(ok){if(fromHist)HD=Math.max(0,HD-1);else hback(1);ANIM='pop';GECIS=1;draw();scrollTo(0,0)}return ok}
 // Açık onay paneli kendi geçmiş kaydına sahiptir: geri tuşu önce paneli kapatır (Menü ana sayfasındayken de uygulamadan çıkmaz)
 addEventListener('popstate',()=>{if(IGN>0){IGN--;return}if(PANEL){if(dropPanel())HD=Math.max(0,HD-1);else hpush();return}if(!backNav(true))HD=0});
 const closeSheets=()=>{if(dropPanel())REUSE++};
@@ -1623,7 +1624,11 @@ function thPal(k){Theme.set({palette:k})}
 function togFit(){S.prof.fit=!S.prof.fit;doBuild(S.prof.fit?'Menüne dünya ve fit mutfağı da eklendi.':'Menün Türk ev yemekleri ağırlıklı olarak güncellendi.');if(S.next){buildNext();draw()}}
 // Kabuk ve bütün ekranlar React'te çizilir (src/shell/, src/screens/). draw() ekranın durumunu SHELL'e yazar (her çizimde
 // yeni nesne) ve shellSync() ile React'i eşzamanlı çizdirir; ardından #v hazırdır (geçiş animasyonu, kaydırma dinleyicisi).
-var SHELL={tab:'plan',screen:'',back:'',tabs:false,title:'',key:''};// ilk çizimde (kayıt okunmadan) ekran boş
+var SHELL={tab:'plan',screen:'',back:'',tabs:false,title:'',key:'',surum:0};// ilk çizimde (kayıt okunmadan) ekran boş
+// Ekranlar yerinde kalır (D62): dört sekmenin ekranı bir kez kurulur, sekme değişince gizlenip gösterilir. SURUM veri
+// sürümüdür: her çizimde artar, yalnızca sayfa değiştiren çizimde (GECIS, go / backNav) artmaz. Gizli ekran, son
+// çizildiği sürüm eskiyse gösterilirken yeniden çizilir. Saat ilerledikçe değişen yazılar için dakikada bir yine artar.
+var SURUM=0,SURUM_AN=0,GECIS=0;
 const shellSync=()=>window.shellSync?window.shellSync():dispatchEvent(new Event('appshell'));
 function draw(){if(!S.prof&&!OB){obStart();return}
 const sub=OB?(OB.ed||OB.s>0):SUBT(tab)||tab=='det';const sh={tab,screen:OB?'ob':tab,back:sub?(OB&&OB.ed?'‹ Ayarlar':'‹ Geri'):'',tabs:false,title:'',key:tab};
@@ -1632,9 +1637,12 @@ else if(tab=='set')sh.title='Uygulama Ayarları';
 else if(tab=='acc')sh.title='Hesap Ayarları';
 else if(tab=='det'){const r=detR();sh.title=r?r.n:'Tarif';sh.key='det:'+DET.n}
 else{sh.tabs=true;sh.title=TABS.find(t=>t[0]==tab)[3]}
+if(!GECIS||Date.now()-SURUM_AN>6e4){SURUM++;SURUM_AN=Date.now()}GECIS=0;sh.surum=SURUM;
 SHELL=sh;shellSync();
 const v=document.getElementById('v');bindSwipe(v);v.classList.toggle('dayv',!OB&&tab=='plan'&&dayView());
-if(ANIM){v.classList.remove('push','pop','tabr','tabl');void v.offsetWidth;v.classList.add(ANIM);ANIM=''}}
+// Geçiş sınıfı: görünür olan ekran ya yeni kuruldu ya gizliden açıldı, ikisinde de CSS animasyonu baştan başlar;
+// eskiden animasyonu yeniden başlatmak için okunan offsetWidth bütün sayfayı hemen yerleştirmeye zorluyordu (D62)
+if(ANIM){v.classList.remove('push','pop','tabr','tabl');v.classList.add(ANIM);ANIM=''}}
 // ---- Öğün düzeni ----
 // Hafta içi her öğünün modu: kahvaltı ev|hizli|yok, öğle ev|kalan|yok, akşam ev|yok; l = en fazla dakika. Hafta sonu üç öğün evde, süre sınırı yok.
 // S.dl {gün: dk}: o günün akşamına özel süre (0 = "Bol vaktim var").
@@ -2259,16 +2267,8 @@ const nextDay=()=>{if(DSEL<7)goDay(DSEL+1,1)},prevDay=()=>{if(DSEL>0)goDay(DSEL-
 // Kaydırma: yatay hareket ≥ 60 px ve dikeyden belirgin büyük olmalı; ekran kenarından başlayan hareket sayılmaz (iPhone'da kenardan kaydırma "geri" demek)
 // Kaydırma yalnız sekme değiştirir (D50 ek): sola kaydır → sağdaki sekme (Rutin → Depo → Tarifler → Liste), sağa →
 // soldaki. Gün değiştirme kaydırmayla yapılmaz: ‹ › okları ve hafta şeridi. Yazı alanlarında ve panel açıkken sayılmaz.
-let SW=null;
-function swStart(e){if(OB||PANEL||e.pointerType=='mouse'||!TABS.some(t=>t[0]==tab))return;if(e.clientX<24||e.clientX>innerWidth-24)return;
- const el=e.target instanceof Element?e.target:null;if(el&&el.closest('input,textarea,select,[contenteditable]'))return;
- // Yatay kayan şeritte (filtre düğmeleri vb.) kaydırma şeridi kaydırır, sekmeyi değiştirmez
- for(let x=el;x&&x!=document.body;x=x.parentElement)if(x.scrollWidth>x.clientWidth+2&&/auto|scroll/.test(getComputedStyle(x).overflowX))return;
- SW={x:e.clientX,y:e.clientY,t:Date.now()}}
-function swEnd(e){if(!SW)return;const dx=e.clientX-SW.x,dy=e.clientY-SW.y,dt=Date.now()-SW.t;SW=null;if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.5||dt>900)return;
- const i=TABS.findIndex(t=>t[0]==tab),j=i+(dx<0?1:-1);if(j<0||j>=TABS.length)return;ANIM=dx<0?'push':'pop';go(TABS[j][0])}
-// #v React kabuğuyla oluşur ve ekran değişince yenisi gelebilir: kaydırma dinleyicileri her çizimde draw() içinden bir kez bağlanır
-function bindSwipe(v){if(v._sw)return;v._sw=1;v.addEventListener('pointerdown',swStart);v.addEventListener('pointerup',swEnd);v.addEventListener('pointercancel',()=>SW=null)}
+// Sekmeler arası kaydırma artık parmağı izler: src/services/kaydirma.ts (D63). bindSwipe eski çağrılar için boş kalır.
+function bindSwipe(v){}
 // Uygulama ertesi gün yeniden açıldığında (arka plandan dönünce) bugüne geç
 document.addEventListener('visibilitychange',()=>{if(document.hidden||LASTD==TODAY())return;LASTD=TODAY();DSEL=LASTD;const r=weekTick();if(!OB&&S.prof&&(tab=='plan'||tab=='shop'||r))draw();tickMsg(r)});
 // Menü ekranı (Gün/Hafta, gelecek hafta, yapılacaklar) React'te: src/screens/MenuScreen.tsx
