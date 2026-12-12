@@ -25,8 +25,8 @@
     <link rel="apple-touch-icon" href="./apple-touch-icon-180x180.png" />
     <!-- Açılış ekranı: sayfa yüklenirken hemen görünsün diye stili burada (main.tsx kısa süre sonra kaldırır) -->
     <style>#splash{z-index:100;color:#fff;background:#2e7d32;flex-direction:column;justify-content:center;align-items:center;gap:18px;transition:opacity .28s;display:flex;position:fixed;inset:0}#splash svg{width:120px;height:120px}#splash b{letter-spacing:-.02em;font:700 30px/1 Lora Variable,Georgia,serif}#splash.out{opacity:0;pointer-events:none}@media (prefers-reduced-motion:reduce){#splash{transition:none}}</style>
-    <script type="module" crossorigin src="./assets/index-Dft0Teg6.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-CnMK-49G.css">
+    <script type="module" crossorigin src="./assets/index-CTsFeWBB.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CYokcYeS.css">
   <link rel="manifest" href="./manifest.webmanifest"></head>
   <body>
     <div id="splash" role="img" aria-label="LezzApp"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
@@ -2308,22 +2308,26 @@ function makeNext(){const e=buildNext();draw();alert('Gelecek haftanın menüsü
 function remakeNext(){ask('Gelecek haftanın menüsü yeniden oluşturulsun mu? Seçtiklerin ve gün süreleri kalır.',()=>{withNext(regen);save();draw()},'Yeniden oluştur')}
 let REJN={};
 function swapNext(k){withNext(()=>{const[d,s]=k.split('-').map(Number),cur=rOf(S.plan[k]),sk=REJN[k]=REJN[k]||new Set();if(cur)sk.add(norm(cur.n));let r=pick(d,s,sk);if(!r&&sk.size){REJN[k]=new Set(cur?[norm(cur.n)]:[]);r=pick(d,s,REJN[k])}if(r){S.plan[k]=ensure(r);delete S.man[k]}});up()}
-// Yapılacaklar: bu akşam alınacaklar, +1 porsiyon, ara öğün, meyve, yarın için hazırlık — her biri tek satır
-function todoData(di){const L=[],k=di+'-2',r=rOf(S.plan[k]),P=(s,d)=>L.push({s,d});
+// Yapılacaklar (D67, Anımsatıcılar gibi): her madde eylemle başlayan kısa başlık (t), altında ne zaman (w), simge (ic).
+// Dokununca ayrıntı ekranı (d: açıklama, L: alınacaklar, a: düğme); dairesine dokununca tiklenir, kaybolur (S.tdk: yalnız o hafta).
+// s/l alanları bildirim metni içindir (23-notifications.js).
+const tdDone=(di,id)=>!!(S.tdk&&S.tdk.wk===S.wk&&S.tdk.s[di+'|'+id]);
+function tdTick(di,id){if(!S.tdk||S.tdk.wk!==S.wk)S.tdk={wk:S.wk,s:{}};S.tdk.s[di+'|'+id]=1;up()}
+function todoData(di){const L=[],k=di+'-2',r=rOf(S.plan[k]),bu=di==TODAY(),P=(id,ic,t,w,d,a)=>L.push({id,ic,t,w,d,a});
  // Son kullanma (8ai): yalnızca bugünün listesinde
- if(di==TODAY()){const F=S.pantry.map(p=>[p,freezeOf(p)]).filter(x=>x[1].length);if(F.length)P(`Dondurucuya koy: <b>${esc(frzTxt(F))}</b>`,'O güne kadar buzdolabında bozulur. Bir gece önceden buzdolabına alırsın.');
-  spoilList().slice(0,2).forEach(([p,rd])=>{const g=useSug(p.n),nm=p.n.toLocaleLowerCase('tr');P(`${esc(cap1(nm))} ${rd?'yarın':'bugün'} bozulabilir`+(g?` <button class="b s" style="margin-left:6px" onclick="event.preventDefault();event.stopPropagation();useNow('${g.k}',decodeURIComponent('${encodeURIComponent(g.r.n).replace(/'/g,'%27')}'))">${esc(g.r.n)} yap</button>`:''),g?`${DAYS[+g.k[0]]} ${MEALN[+g.k[2]]} yerine ${esc(g.r.n)}: ${esc(nm)} kullanılır.`:'Menüde kullanılmıyor; bir öğünde ya da ara öğünde kullan.')})}
- // Hafta içi değiştirilen öğün (8ad): hafta sonu alışverişinde olmayanlar o günün yapılacaklarında (bugünün akşamı aşağıdaki "Eve dönerken al"da)
+ if(bu){const F=S.pantry.map(p=>[p,freezeOf(p)]).filter(x=>x[1].length);if(F.length)P('frz','snow','Dondurucuya koy',esc(frzTxt(F)),'O güne kadar buzdolabında bozulur. Bir gece önceden buzdolabına alırsın.');
+  spoilList().slice(0,2).forEach(([p,rd])=>{const g=useSug(p.n),nm=p.n.toLocaleLowerCase('tr');P('boz|'+p.n,'clock',`${esc(cap1(nm))} ${rd?'yarın':'bugün'} bozulabilir`,g?`${esc(g.r.n)} yapabilirsin`:'menüde kullanılmıyor',g?`${DAYS[+g.k[0]]} ${MEALN[+g.k[2]]} yerine ${esc(g.r.n)}: ${esc(nm)} kullanılır.`:'Menüde kullanılmıyor; bir öğünde ya da ara öğünde kullan.',g?{l:g.r.n+' yap',f:()=>useNow(g.k,g.r.n)}:null)})}
+ // Hafta içi değiştirilen öğün (8ad): hafta sonu alışverişinde olmayanlar o günün yapılacaklarında (bugünün akşamı aşağıdaki "Eve dönerken"de)
  for(let s=0;s<3;s++){const kk=di+'-'+s,ch=(S.chg||{})[(S.wk||'')+'|'+kk];if(!ch||S.done[kk]||S.plan[kk]==null||pastSlot(di,s)||(s==2&&buyShown(di)))continue;const M=missingFor(kk);
-  if(M.length){const t=`${di==TODAY()?"Bugün "+["kahvaltı","öğle","akşam"][s]:DAYS[di]+" "+MEALN[s]} için al`;L.push({s:`${t}: <b>${fewN(M)}</b>`,b:buyL(t,M)})}}
- if(r&&!S.done[k]&&active(di,2)&&buyShown(di)){const M=eveMissing(di);if(M.length){const t=di==TODAY()?'Eve dönerken al':DAYS[di]+' akşamı için al';L.push({s:`${t}: <b>${fewN(M)}</b>`,b:buyL(t,M)})}else if(DL()[di]!=null)P('✓ Bu akşamki yemek için her şey evde var')}
+  if(M.length)L.push({id:'al'+s,ic:'bag',t:`Markete uğra · ${M.length} ürün`,w:`${bu?'bugün '+["kahvaltı","öğle","akşam"][s]:DAYS[di]+' '+MEALN[s]} için`,L:buyL(M)})}
+ if(r&&!S.done[k]&&active(di,2)&&buyShown(di)){const M=eveMissing(di);if(M.length)L.push({id:'eve',ic:'bag',t:`Markete uğra · ${M.length} ürün`,w:bu?'eve dönerken':DAYS[di]+' akşamı için',L:buyL(M)})}
  // Sabah işi: listenin başında; öğleden sonra (15:00) gösterilmez
- const sk=awaySnk(di)&&!pastSlot(di,1)?snackOf(di):null;if(sk)L.unshift({s:`Ara öğünü yanına al: <b>${esc(sk.n.toLocaleLowerCase('tr'))}</b>`,d:'Sabah çıkarken çantana koy.'});
- if(r&&feedsLunch(di))P('+1 porsiyon pişir: yarın öğle için',`2 saat içinde buzdolabına koy; yerken ${hasMikro()?'mikrodalgada buharı tütene kadar':'iyice'} ısıt.`);
+ const sk=awaySnk(di)&&!pastSlot(di,1)?snackOf(di):null;if(sk)L.unshift({id:'snk',ic:'apple',t:`${esc(cap1(sk.n.toLocaleLowerCase('tr')))} yanına al`,w:'ara öğün · sabah çıkarken'});
+ if(r&&feedsLunch(di))P('+1','pot','+1 porsiyon pişir','yarın öğle için',`2 saat içinde buzdolabına koy; yerken ${hasMikro()?'mikrodalgada buharı tütene kadar':'iyice'} ısıt.`);
  const D=dayAll(di),T=target();if(T&&D.n){const sh=dayShare(di)+SNKV(),gap=Math.round(T.k*sh/10)*10-D.k,sn=snkOn()&&D.n==D.want&&gap>250?snacks():[];
-  if(sn.length){const x=sn[di%sn.length];P(`Ek ara öğün: ${esc(x[0])}`,`Bugün ~${gap} kcal eksik kalıyor; ${esc(x[0])} ~${x[1]} kcal.${gap>500&&sn.length>1?' İstersen bir de '+esc(sn[(di+1)%sn.length][0])+'.':''}`)}}
- const g=dayVF(di);if(D.n&&g<400){const n=Math.min(3,Math.ceil((400-g)/150));P(`${di==TODAY()?"Bugün ":""}${n} porsiyon meyve daha ye`,`1 porsiyon: 1 elma, muz ya da portakal.`)}
- return L.concat(prepData(di).map(x=>({s:x.s,d:x.d,b:x.b})))}
+  if(sn.length){const x=sn[di%sn.length];P('ek','apple',`Ek ara öğün: ${esc(x[0])}`,`~${gap} kcal eksik kalıyor`,`${esc(x[0])} ~${x[1]} kcal.${gap>500&&sn.length>1?' İstersen bir de '+esc(sn[(di+1)%sn.length][0])+'.':''}`)}}
+ const g=dayVF(di);if(D.n&&g<400){const n=Math.min(3,Math.ceil((400-g)/150));P('meyve','apple',`${n} porsiyon meyve ye`,bu?'bugün':DAYS[di],'1 porsiyon: 1 elma, muz ya da portakal.')}
+ return L.concat(prepData(di)).filter(x=>!tdDone(di,x.id))}
 // ---- Adım adım pişirme (8w): büyük yazı, tek adım, ekran kapanmaz ----
 // Panel React'te (src/panels/Panels.tsx, CookPanel): ekran kararmaz (Wake Lock), son adımda "Bitti" öğünü pişti yapar
 // f: malzeme çarpanı (tarif sayfasında seçilen porsiyon; verilmezse kişi sayısı) — adımın malzemeleri bu miktarla yazılır
@@ -2367,11 +2371,13 @@ const recBtn=n=>`<button class="nlink" style="min-height:0;padding:0" onclick="o
 // Her madde: l = uzun metin (Hafta görünümü, eski hâli), s = tek satırlık kısa metin (sade Gün ekranı), d = dokununca açılan ayrıntı (8w)
 function prepData(di){const bl=buyShown(di);if(di==6&&S.next)return withNext(()=>prepCore(6,true,bl));return prepCore(di,false,bl)}
 // Alınacaklar ekranı (D66): satırda yalnız ürün adları; dokununca ayrı ekranda miktarı ve hangi yemek için olduğu
-const buyL=(t,M)=>({t,L:M.map(m=>({n:cap1(m.n.toLocaleLowerCase('tr')),q:packTxt({n:m.n,miss:+m.a,u:m.ru||'g'}).main,f:(m.f||[]).join(', ')}))});
+const buyL=M=>M.map(m=>({n:cap1(m.n.toLocaleLowerCase('tr')),q:packTxt({n:m.n,miss:+m.a,u:m.ru||'g'}).main,f:(m.f||[]).join(', ')}));
+// Islatılacak baklagilin belirtme hâli: "Nohudu suya koy"
+const ACC={'kuru fasulye':'kuru fasulyeyi','nohut':'nohudu','barbunya':'barbunyayı','buğday':'buğdayı','kuru bakla':'kuru baklayı'};
 const fewN=(M,n=3)=>{const a=M.map(m=>m.n.toLocaleLowerCase('tr'));return esc(a.slice(0,n).join(', '))+(a.length>n?` +${a.length-n}`:'')};
-function prepCore(di,nx,bl){const L=[],n=(di+1)%7,pk=prepK(di),pr=pk&&rOf(S.plan[pk]);
- const P=(l,s,d)=>L.push({l,s,d});
- if(pr&&!S.done[pk])P(`Yarının kahvaltısını hazırla: ${recBtn(pr.n)}${pr.t?` (${pr.t} dk)`:''}. Kapaklı kapta buzdolabında sakla.`,`Yarının kahvaltısını hazırla: ${recBtn(pr.n)}`,`${pr.t?pr.t+' dk. ':''}Kapaklı kapta buzdolabında sakla, sabah yanına al.`);
+function prepCore(di,nx,bl){const L=[],n=(di+1)%7,pk=prepK(di),pr=pk&&rOf(S.plan[pk]),bu=di==TODAY(),ak=bu?'bu akşam':'akşam',gc=bu?'bu gece':'gece';
+ const P=(l,s,d,x)=>L.push({l,s,d,...x});
+ if(pr&&!S.done[pk])P(`Yarının kahvaltısını hazırla: ${recBtn(pr.n)}${pr.t?` (${pr.t} dk)`:''}. Kapaklı kapta buzdolabında sakla.`,`Yarının kahvaltısını hazırla: ${recBtn(pr.n)}`,`${pr.t?pr.t+' dk. ':''}Kapaklı kapta buzdolabında sakla, sabah yanına al.`,{id:'kah',ic:'pot',t:'Yarının kahvaltısını hazırla',w:`${ak} · ${esc(pr.n)}`,a:{l:'Tarife git',f:()=>openRec(pr.n,null)}});
  if(di<6||nx){const soak=new Set(),thaw=new Set(),night=[],M=[];
   for(let s=0;s<3;s++){const k=n+'-'+s;if(k==pk||S.done[k]||!['ev','hizli','aksam'].includes(slotMode(n,s)))continue;const r=rOf(S.plan[k]);if(!r)continue;const t=stepsOf(r).join(' ');
    if(/bir gece önceden/.test(t))r.i.forEach(x=>{if(['Kuru fasulye','Nohut','Barbunya','Buğday','Kuru bakla'].includes(canon(x.n)))soak.add(canon(x.n).toLocaleLowerCase('tr'))});
@@ -2379,12 +2385,12 @@ function prepCore(di,nx,bl){const L=[],n=(di+1)%7,pk=prepK(di),pr=pk&&rOf(S.plan
    // Taze alınıp buzdolabında yarına kadar dayanan ürün dondurucuda değildir (8ai): "dondurucudan al" denmez
    r.i.forEach(x=>{const tp=find(x.n),rd=remD(tp);if(THAW.includes(canon(x.n))&&tp&&!tp.a&&LV(tp)>0&&!(rd!=null&&rd>=1))thaw.add(canon(x.n).toLocaleLowerCase('tr'))});
    missingFor(k).forEach(m=>addMiss(M,m))}
-  soak.forEach(x=>P(`Yarın için ${esc(x)} ıslatılmalı: bu gece bol suya koy.`,`${esc(cap1(x))}: bu gece suya koy`,'Bol suda bir gece ıslat; yarın suyunu süzüp yıka.'));
-  night.forEach(x=>P(`${esc(x)} bir gece buzdolabında beklemeli: bu gece hazırla.`,`${recBtn(x)} bu gece hazırla`,'Bir gece buzdolabında beklemesi gerekiyor.'));
-  if(thaw.size)P(`Dondurucudaysa ${esc([...thaw].join(', '))} bu gece buzdolabına al (tezgâhta çözme).${hasMikro()?' Unutursan çözdürme ayarıyla çöz, hemen pişir.':''}`,`${esc(cap1([...thaw].join(', ')))}: dondurucudan buzdolabına al`,`Dondurucudaysa bu gece buzdolabına al (tezgâhta çözme).${hasMikro()?' Unutursan çözdürme ayarıyla çöz, hemen pişir.':''}`);
+  soak.forEach(x=>P(`Yarın için ${esc(x)} ıslatılmalı: bu gece bol suya koy.`,`${esc(cap1(x))}: bu gece suya koy`,'Bol suda bir gece ıslat; yarın suyunu süzüp yıka.',{id:'soak|'+x,ic:'drop',t:esc(cap1(ACC[x]||x))+' suya koy',w:gc}));
+  night.forEach(x=>P(`${esc(x)} bir gece buzdolabında beklemeli: bu gece hazırla.`,`${recBtn(x)} bu gece hazırla`,'Bir gece buzdolabında beklemesi gerekiyor.',{id:'gece|'+x,ic:'moon',t:esc(x)+' hazırla',w:gc+' · buzdolabında bekleyecek',a:{l:'Tarife git',f:()=>openRec(x,null)}}));
+  if(thaw.size)P(`Dondurucudaysa ${esc([...thaw].join(', '))} bu gece buzdolabına al (tezgâhta çözme).${hasMikro()?' Unutursan çözdürme ayarıyla çöz, hemen pişir.':''}`,`${esc(cap1([...thaw].join(', ')))}: dondurucudan buzdolabına al`,`Dondurucudaysa bu gece buzdolabına al (tezgâhta çözme).${hasMikro()?' Unutursan çözdürme ayarıyla çöz, hemen pişir.':''}`,{id:'coz',ic:'snow',t:'Dondurucudan buzdolabına al',w:`${gc} · ${esc([...thaw].join(', '))}`});
   // Kartta "🛒 alman gerekenler" satırı yoksa (bugün değil, süresi değişmemiş gün) akşamdan hazırlanacak kahvaltının eksikleri de burada
   if(pk&&!S.done[pk]&&S.plan[pk]!=null&&!bl)missingFor(pk).forEach(m=>addMiss(M,m));
-  if(M.length)L.push({l:`Yarın için eksikler: <b>${esc(missTxt(M))}</b>`,s:`Yarın için al: <b>${fewN(M)}</b>`,b:buyL('Yarın için al',M)})}
+  if(M.length)L.push({l:`Yarın için eksikler: <b>${esc(missTxt(M))}</b>`,s:`Yarın için al: <b>${fewN(M)}</b>`,id:'yarin',ic:'bag',t:`Markete uğra · ${M.length} ürün`,w:'yarın için',L:buyL(M)})}
  return L}
 // Gün kartında akşam için "🛒 alman gerekenler" satırı gösteriliyor mu (bugün ya da süresi değiştirilmiş gün)
 const buyShown=di=>{const k=di+'-2',r=rOf(S.plan[k]);return!!(r&&!S.done[k]&&active(di,2)&&(DL()[di]!=null&&DL()[di]!==(di>=5?0:LIM())||di==TODAY()))};
