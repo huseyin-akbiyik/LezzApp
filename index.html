@@ -25,7 +25,7 @@
     <link rel="apple-touch-icon" href="./apple-touch-icon-180x180.png" />
     <!-- Açılış ekranı: sayfa yüklenirken hemen görünsün diye stili burada (main.tsx kısa süre sonra kaldırır) -->
     <style>#splash{z-index:100;color:#fff;background:#2e7d32;flex-direction:column;justify-content:center;align-items:center;gap:18px;transition:opacity .28s;display:flex;position:fixed;inset:0}#splash svg{width:120px;height:120px}#splash b{letter-spacing:-.02em;font:700 30px/1 Lora Variable,Georgia,serif}#splash.out{opacity:0;pointer-events:none}@media (prefers-reduced-motion:reduce){#splash{transition:none}}</style>
-    <script type="module" crossorigin src="./assets/index-CTsFeWBB.js"></script>
+    <script type="module" crossorigin src="./assets/index-C4sC4GFv.js"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-CYokcYeS.css">
   <link rel="manifest" href="./manifest.webmanifest"></head>
   <body>
@@ -1555,9 +1555,10 @@ return L}
 const obAll=(k,L)=>{OB.d[k]=L.every(x=>OB.d[k].includes(x))?[]:[...L];draw()};
 const obTog=(k,v)=>{const a=OB.d[k],i=a.indexOf(v);if(i<0)a.push(v);else a.splice(i,1);draw()};
 const obSet=(k,v,re)=>{OB.d[k]=v;if(OB.err&&OB.err.f==k){OB.err=null;re=1}if(re)draw()};
-const obDay=v=>{OB.d.day=v;OB.d.meals=cp(RPRE[v]);draw()};
+// D69: günlük düzen ya da öğün türü değişince gün tablosu bu seçime göre 'Önerilen' hâline döner (eski kutu seçimleri silinir)
+const obDay=v=>{OB.d.day=v;OB.d.meals=cp(RPRE[v]);OB.d.gun={};draw()};
 // Akşamdan hazırlanan kahvaltıya geçilince süre en az 15 dk olsun (10 dk'da dürüm/muffin hiç gelmez)
-const obMeal=(m,k,v)=>{const M=OB.d.meals[m];M[k]=v;if(m=='k'&&k=='m'&&v=='aksam'&&M.l<15)M.l=15;draw()};
+const obMeal=(m,k,v)=>{const M=OB.d.meals[m];if(k=='m'&&M.m!=v)OB.d.gun={};M[k]=v;if(m=='k'&&k=='m'&&v=='aksam'&&M.l<15)M.l=15;draw()};
 // Seçilen eşyalarla yapılabilen öğle/akşam yemeği çok azsa uyar (ör. yalnızca mikrodalga: yurtta kalan öğrenci)
 // Mikrodalga: pişirmekten çok önceden pişmiş yemeği ısıtmak ve donmuş ürünü çözmek için (sahibinin notu, 01.12.2026)
 const hasMikro=()=>!!(S.prof&&S.prof.eq.includes('mikro'));
