@@ -25,8 +25,8 @@
     <link rel="apple-touch-icon" href="./apple-touch-icon-180x180.png" />
     <!-- Açılış ekranı: sayfa yüklenirken hemen görünsün diye stili burada (main.tsx kısa süre sonra kaldırır) -->
     <style>#splash{z-index:100;color:#fff;background:#2e7d32;flex-direction:column;justify-content:center;align-items:center;gap:18px;transition:opacity .28s;display:flex;position:fixed;inset:0}#splash svg{width:120px;height:120px}#splash b{letter-spacing:-.02em;font:700 30px/1 Lora Variable,Georgia,serif}#splash.out{opacity:0;pointer-events:none}@media (prefers-reduced-motion:reduce){#splash{transition:none}}</style>
-    <script type="module" crossorigin src="./assets/index-DsjtzCQr.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-B71Q_8v_.css">
+    <script type="module" crossorigin src="./assets/index-DWKBcK1d.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-C-4KCLF3.css">
   <link rel="manifest" href="./manifest.webmanifest"></head>
   <body>
     <div id="splash" role="img" aria-label="LezzApp"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
@@ -1658,7 +1658,9 @@ const LIM=()=>MEALS().a.l||45,DL=()=>S.dl||(S.dl=DLDEF()),limOf=di=>DL()[di]!=nu
 // Öğle "akşamdan kalan" ise ve önceki akşam evde pişmiyorsa götürülecek yemek yoktur: o öğle de yok sayılır.
 const AKT=['ev','hizli','aksam'];
 const modeOf=(M,G,di,si)=>{const o=G&&G[di+'-'+si];if(o)return o;const m=di>=5?'ev':M[MK[si]].m;return m=='kalan'&&!AKT.includes(modeOf(M,G,(di+6)%7,2))?'yok':m};
-const slotMode=(di,si)=>modeOf(MEALS(),S.prof&&S.prof.gun,di,si);
+// Bu haftaya özel eklenen öğün (S.ek = {wk, s:{"gün-öğün":1}}): "planlanmadı / yapmıyorum" satırındaki Ekle; yalnız o hafta evde sayılır
+const ekli=(di,si)=>!!(S.ek&&S.ek.wk===S.wk&&S.ek.s[di+'-'+si]);
+const slotMode=(di,si)=>ekli(di,si)?'ev':modeOf(MEALS(),S.prof&&S.prof.gun,di,si);
 /** Tablodaki kutu açık mı (M: öğün tercihleri, G: gün istisnaları) */
 const gunOn=(M,G,di,si)=>AKT.includes(modeOf(M,G,di,si));
 /** Kutu aç / kapat: varsayılanla aynı olursa istisna silinir */
@@ -2421,6 +2423,11 @@ const hardWhy=r=>rxWhy(r);
 function pickNote(r,di,si){if(fbOf(r.n)==-1)return'Bir daha önerme demiştin';const y=hardWhy(r)||why(r);if(y)return y;const md=slotMode(di,si);
  if(!['ev','hizli','aksam'].includes(md))return'Bu öğün evde pişmiyor';if(!(r.m||'oa').includes(MK[si]))return si==0?'Kahvaltılık değil':r.m=='k'?'Kahvaltılık':si==1?'Öğleye önerilmez':'Akşama önerilmez';
  if(!fitsS(r,di,si))return`${r.t} dk, süren ${slotLim(di,si)} dk`;if(md=='aksam'&&!PREP.has(norm(r.n)))return'Akşamdan hazırlanmaz';return'Menüye kendiliğinden girmez'}
+// Planlanmamış öğünü bu hafta için ekle: öğün evde sayılır, seçici açılır; seçmeden kapatılırsa geri alınır
+let EKLE=null;
+function gunEkle(k){const[di,si]=k.split('-').map(Number);if(slotMode(di,si)!='yok'&&!ekli(di,si))return;
+ if(!S.ek||S.ek.wk!==S.wk)S.ek={wk:S.wk,s:{}};S.ek.s[k]=1;EKLE=null;swapPick(k);if(PANEL&&PANEL.kind=='pick')EKLE=k;else ekGeri(k)}
+function ekGeri(k){k=k||EKLE;EKLE=null;if(!k||S.plan[k]!=null||!S.ek)return;delete S.ek.s[k];if(!Object.keys(S.ek.s).length)delete S.ek;up()}
 function swapPick(k,nx){const[di,si]=k.split('-').map(Number),cur=rOf(S.plan[k]);
  const A=memoRun(()=>{const plan={...S.plan};delete plan[k];const F=[],O=[];pool().forEach(r=>{if(isTatli(r)||cur&&norm(r.n)==norm(cur.n)||si>0&&SIDE.has(norm(r.n)))return;if(slotOk(r,di,si))F.push([score(r,di,si,plan),r]);else O.push(r)});F.sort((a,b)=>b[0]-a[0]);return{F:F.map(x=>x[1]),O}});
  if(!A.F.length&&!A.O.length)return alert(`${DAYS[di]} ${MEALN[si]} için başka yemek yok.`);
@@ -2429,7 +2436,7 @@ function swapPick(k,nx){const[di,si]=k.split('-').map(Number),cur=rOf(S.plan[k])
  const O=A.O.map(r=>({n:r.n,t:r.t||0,s:ing(r),buy:'',warn:pickNote(r,di,si),x:hardWhy(r)?1:0})).sort((a,b)=>a.x-b.x||a.n.localeCompare(b.n,'tr'));
  window.__pk=[...A.F,...A.O];sheet('pick',{k,nx:nx?1:0,title:`${nx?'Gelecek hafta ':''}${DAYS[di]} ${MEALN[si]} için seç`,cur:cur?cur.n:'',note:nx?' Seçince liste güncellenir.':'',H,B,O})}
 // "Bana öner": motorun en iyi farklı önerisi (art arda basınca sıradaki); elle seçim sayılmaz
-function pickAuto(k,nx){shut();if(nx)return swapNext(k);const before=S.plan[k];swap(k);if(S.plan[k]==before)return;const[di,si]=k.split('-').map(Number),r=rOf(S.plan[k]),M=missingFor(k);
+function pickAuto(k,nx){EKLE=null;shut();if(nx)return swapNext(k);const before=S.plan[k];swap(k);if(S.plan[k]==before)return;const[di,si]=k.split('-').map(Number),r=rOf(S.plan[k]),M=missingFor(k);
  alert(M.length?`${DAYS[di]} ${MEALN[si]}: ${r.n}. Al: ${resTxt(M)}.`:`✓ ${r.n} evdekilerle yapılabiliyor.`)}
 // ---- Zar (D49; çizim: src/panels/Panels.tsx › Dice): kararsız kalana sıradaki öğün için tek öneri ----
 // Sıradaki öğün: bugünün evde hazırlanan, henüz pişmemiş ilk öğünü ("Sıradaki öğün" kartıyla aynı);
@@ -2451,7 +2458,7 @@ function diceRoll(k,shop){const[di,si]=k.split('-').map(Number);
  let A=F.slice(0,20);if(!shop){const B=F.map(r=>[buy(r),r]),m=Math.min(...B.map(x=>x[0]));A=m>2?[]:B.filter(x=>x[0]<=Math.max(m,1)).slice(0,8).map(x=>x[1])}if(A.length>1)A=A.filter(r=>r.n!=DICE_LAST);if(!A.length)return null;
  window.__pk=A;const w=A.map(r=>fbOf(r.n)==1?3:1);let x=Math.random()*w.reduce((a,b)=>a+b,0),i=0;while(x>=w[i]&&i<A.length-1)x-=w[i++];
  const r=A[i],I=info(r);DICE_LAST=r.n;return{n:r.n,t:r.t||0,kcal:I.unk&&I.unk.length?0:I.k,buy:buy(r)}}
-function pickSet(k,n,nx){const r=(window.__pk||[]).find(x=>x.n==n)||pool().find(x=>x.n==n);if(!r||isTatli(r))return;{const h=hardWhy(r);if(h)return alert(h+'. Bu yemek seçilemez.')}const[di,si]=k.split('-').map(Number);shut();
+function pickSet(k,n,nx){const r=(window.__pk||[]).find(x=>x.n==n)||pool().find(x=>x.n==n);if(!r||isTatli(r))return;{const h=hardWhy(r);if(h)return alert(h+'. Bu yemek seçilemez.')}const[di,si]=k.split('-').map(Number);EKLE=null;shut();
  if(nx&&S.next){let m;const F=withNext(()=>{const o=rOf(S.plan[k]);return sideIng([o,...sidesOf(k),r,...sideAuto(r,di,si,SIDEP())].filter(Boolean))});
   RES0=needRaw({});try{m=listDiff(()=>withNext(()=>applyChg(k,r)),F,1)}finally{RES0=null}up();return alert(`${DAYS[di]} ${MEALN[si]}: ${r.n}
 ${m}`)}
@@ -3118,7 +3125,7 @@ t.textContent=m;t.style.display='block';t.onclick=()=>{t.style.display='none'};c
 var PANEL=null;
 const panelSync=()=>window.panelSync?window.panelSync():dispatchEvent(new Event('apppanel'));
 function sheet(kind,p){if(PANEL)shut();const h0=HD;hpush();PANEL={kind,p:p||{},h:HD>h0};panelSync()}
-function shut(){if(!PANEL)return;const h=PANEL.h;PANEL=null;panelSync();if(h)hback(1)}
+function shut(){if(!PANEL)return;const h=PANEL.h;PANEL=null;panelSync();if(h)hback(1);if(typeof EKLE!='undefined'&&EKLE)ekGeri()}
 // Geçmiş kaydına dokunmadan kapat (sayfa değişirken / geri tuşunda); panelin kaydı vardı mı döner
 function dropPanel(){if(!PANEL)return false;const h=PANEL.h;PANEL=null;panelSync();return h}
 function ask(m,yes,yt){sheet('ask',{m,yes,yt})}
